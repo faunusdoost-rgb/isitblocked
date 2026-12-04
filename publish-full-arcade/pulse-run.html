@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Geometry Run | Little Arcade</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="game-styles.css">
+  <link rel="stylesheet" href="fullscreen.css">
+  <link rel="stylesheet" href="round-times.css"><script defer src="round-times.js"></script><script defer src="settings.js"></script><script defer src="arcade.js"></script>
+  <script defer src="fullscreen.js"></script>
+<link rel="stylesheet" href="settings.css"></head>
+<body class="game-page" data-game="pulse-run">
+  <header><a href="index.html">All games</a></header>
+  <main id="play">
+    <aside class="round-sidebar" aria-label="Geometry Run records"><div class="game-actions"><a class="fullscreen-home" href="index.html">All games</a>
+        <button id="restart" type="button">Restart</button>
+        <button id="fullscreen-toggle" type="button" aria-pressed="false">Fullscreen</button>
+      </div><section class="runner-menu" aria-labelledby="runner-title">
+  <h2 id="runner-title">Characters</h2>
+  <div class="runner-carousel">
+    <button type="button" id="runner-prev" aria-label="Previous runner">&#8249;</button>
+    <canvas id="runner-preview" width="216" height="144" aria-hidden="true"></canvas>
+    <button type="button" id="runner-next" aria-label="Next runner">&#8250;</button>
+  </div>
+  <p id="runner-name" aria-live="polite"></p>
+</section><details class="round-history" id="leaderboard-panel" open><summary>Geometry Run Session Records</summary><p class="leaderboard-metric">Farthest runs</p><p id="leaderboard-empty">No completed rounds this session.</p><ol id="leaderboard-entries" data-order="highest" data-unit="percent complete" data-plural="percent complete" aria-label="Ranked results"></ol></details></aside>
+    <section class="game-panel" aria-label="Geometry Run playfield">
+      <label hidden><input id="geometry-practice" type="checkbox"> Practice with checkpoints</label>
+      <div id="stage"></div>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

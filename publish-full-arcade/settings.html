@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings | Games</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="settings.js"></script>
+</head>
+<body class="arcade-menu settings-page">
+  <main>
+    <a class="settings-link" href="index.html">All games</a>
+    <h1>Settings</h1>
+    <form id="arcade-settings-form" class="settings-form">
+      <div class="settings-row">
+        <label for="theme-choice">Appearance</label>
+        <select id="theme-choice" name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
+      </div>
+      <div class="settings-row">
+        <label for="preview-choice">Play demos on hover</label>
+        <input type="checkbox" id="preview-choice" name="demos" checked>
+      </div>
+      <div class="settings-row">
+        <label for="settings-username">Leaderboard username</label>
+        <input type="text" id="settings-username" name="username" maxlength="24" placeholder="Guest" autocomplete="off">
+      </div>
+      <div class="settings-action"><button type="submit">Save settings</button><p id="settings-status" role="status"></p></div>
+    </form>
+  </main>
+</body>
+</html>

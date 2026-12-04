@@ -1,0 +1,35 @@
+#fullscreen-toggle { margin:8px 0; }
+.wings-controls { grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; width:100%; }
+.wings-controls a, .wings-page #fullscreen-toggle { display:inline-flex; align-items:center; justify-content:center; min-height:40px; margin:0; padding:7px clamp(9px,2vw,16px); border:1px solid #427970; border-radius:9px; background:#fffdf7; color:#173b35; box-shadow:none; font:600 14px/1.2 Arial,sans-serif; text-decoration:none; }
+.wings-controls a:hover, .wings-page #fullscreen-toggle:hover { background:#e3f2e9; }
+.wings-controls a:focus-visible { outline:3px solid #173b35; outline-offset:3px; }
+#fullscreen-game:is(:fullscreen,.expanded-game) .wings-controls { max-width:670px; }
+.wings-page #fullscreen-game { position:relative; }
+.game-expanded { overflow:hidden; }
+#play:is(:fullscreen,.expanded-game), #fullscreen-game:is(:fullscreen,.expanded-game) { display:grid; grid-template-columns:1fr; grid-template-rows:auto 1fr; gap:8px; place-items:center; align-content:start; width:100%; max-width:none; height:100%; margin:0; padding:10px; overflow:auto; box-sizing:border-box; background:radial-gradient(ellipse at top,var(--mid,#ccebe2),var(--dark,#85b5a9)); }
+.expanded-game { position:fixed !important; inset:0; z-index:100; }
+#play:is(:fullscreen,.expanded-game) .game-intro { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; }
+#play:is(:fullscreen,.expanded-game) .game-intro :is(#game-icon,h1,p), #fullscreen-game:is(:fullscreen,.expanded-game) .intro { display:none; }
+#play:is(:fullscreen,.expanded-game) .game-panel { width:min(100%, 680px, max(160px, calc(100dvh - 205px))); max-width:none; padding:10px; }
+#play:is(:fullscreen,.expanded-game) #stage { max-width:none; }
+#play:is(:fullscreen,.expanded-game) .grid { max-width:540px; }
+#fullscreen-game:is(:fullscreen,.expanded-game) .game-wrap { width:min(100%, 670px, max(160px, calc((100dvh - 65px) * .72))); max-width:none; }
+#fullscreen-toggle:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+body.game-preview { min-width:0; overflow:hidden; }
+.game-preview header, .game-preview footer, .game-preview .game-intro,
+.game-preview .wings-controls, .game-preview .intro,
+.game-preview #status, .game-preview #stage > button, .game-preview .controls { display:none; }
+.game-preview #play, .game-preview #fullscreen-game {
+  display:grid; grid-template-columns:minmax(0,1fr); place-items:center;
+  min-height:100vh; width:100%; max-width:none; margin:0; padding:0; gap:0;
+}
+.game-preview .game-panel { width:100%; max-width:none; padding:5px; border:0; border-radius:0; box-shadow:none; }
+.game-preview #stage, .game-preview .grid { width:100%; max-width:none; }
+.game-preview .grid button { font-size:clamp(12px,9vw,36px); }
+.game-preview .game-wrap { width:100%; border:0; border-radius:0; box-shadow:none; }
+.game-preview .hud { top:7px; left:8px; right:8px; }
+.game-preview .hud strong { font-size:clamp(12px,8vw,25px); }
+.game-preview .hud label { font-size:clamp(7px,4vw,10px); letter-spacing:0; }
+.game-preview .overlay h2 { margin:0 0 5px; font-size:clamp(13px,10vw,28px); }
+.game-preview .overlay p { margin:0 8px 8px; font-size:clamp(8px,5vw,12px); }
+.game-preview .overlay button { padding:5px 10px; font-size:clamp(8px,5vw,13px); }

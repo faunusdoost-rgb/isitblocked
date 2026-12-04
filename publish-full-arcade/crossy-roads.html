@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Crossy Roads | Little Arcade</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="game-styles.css">
+  <link rel="stylesheet" href="fullscreen.css">
+  <link rel="stylesheet" href="round-times.css"><script defer src="round-times.js"></script><script defer src="settings.js"></script><script defer src="arcade.js"></script>
+  <script defer src="fullscreen.js"></script>
+<link rel="stylesheet" href="settings.css"></head>
+<body class="game-page" data-game="crossy-roads">
+  <header><a href="index.html">All games</a></header>
+  <main id="play">
+    <aside class="round-sidebar" aria-label="Crossy Roads records"><div class="game-actions"><a class="fullscreen-home" href="index.html">All games</a>
+        <button id="restart" type="button">Restart</button>
+        <button id="fullscreen-toggle" type="button" aria-pressed="false">Fullscreen</button>
+      </div><section class="runner-menu crossy-character-menu" aria-labelledby="crossy-character-title">
+  <h2 id="crossy-character-title">Characters</h2>
+  <div class="runner-carousel">
+    <button type="button" id="crossy-character-prev" aria-label="Previous character">&#8249;</button>
+    <canvas id="crossy-character-preview" width="216" height="144" aria-hidden="true"></canvas>
+    <button type="button" id="crossy-character-next" aria-label="Next character">&#8250;</button>
+  </div>
+  <p id="crossy-character-name" aria-live="polite"></p>
+</section><details class="round-history" id="leaderboard-panel" open><summary>Crossy Roads Session Records</summary><p class="leaderboard-metric">Fastest single crossings</p><p id="leaderboard-empty">No completed rounds this session.</p><ol id="leaderboard-entries" data-order="fastest" data-limit="3" data-record-version="single-crossing" data-unit="crossing" data-plural="crossings" aria-label="Ranked results"></ol></details></aside>
+    <section class="game-panel" aria-label="Crossy Roads playfield">
+      <div id="stage"></div>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

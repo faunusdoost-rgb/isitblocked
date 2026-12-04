@@ -1,0 +1,59 @@
+.settings-link {
+  display:inline-flex; align-items:center; padding:8px 13px; border:2px solid #352257;
+  border-radius:10px; background:#fffdf8; color:#301364; text-decoration:none; font-weight:800;
+}
+.settings-link:hover { background:#fff3b0; }
+.settings-page main { max-width:760px; }
+.settings-page h1 { margin-bottom:26px; }
+.settings-form {
+  display:grid; gap:17px; padding:clamp(14px,4vw,28px); border:2px solid #352257;
+  border-radius:17px; background:#fffdf8; box-shadow:3px 4px 0 #352257;
+}
+.settings-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(145px,1fr); align-items:center; gap:8px 16px; }
+.settings-row label { font-weight:800; }
+.settings-row input:not([type="checkbox"]),.settings-row select {
+  width:100%; background:#fff8eb; color:#2f2151; border:1px solid #665184;
+  border-radius:8px; padding:8px 10px; font:inherit;
+}
+.settings-row input[type="checkbox"] { width:22px; height:22px; margin:0; accent-color:#633ab0; }
+.settings-action { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+#settings-status { margin:0; color:inherit; font-weight:700; }
+@media (max-width:470px) { .settings-row { grid-template-columns:1fr; } }
+
+html[data-arcade-theme="dark"] { color-scheme:dark; }
+html[data-arcade-theme="dark"] body,
+html[data-arcade-theme="dark"] .game-page[data-game] #play:is(:fullscreen,.expanded-game),
+html[data-arcade-theme="dark"] .wings-page #fullscreen-game:is(:fullscreen,.expanded-game) {
+  color:#f1eaff; background:radial-gradient(ellipse at 75% 0%,#352450,#181326 68%);
+}
+html[data-arcade-theme="dark"] .arcade-menu :is(h1,#leaderboard-heading,.player-profile),
+html[data-arcade-theme="dark"] .home-records :is(h2,li,time,small,.record-metric) { color:#f1eaff; }
+html[data-arcade-theme="dark"] .arcade-menu :is(.card,.home-records),
+html[data-arcade-theme="dark"] :is(.settings-form,.settings-link,.round-history,.bird-menu,.runner-menu) {
+  background:#242036; border-color:#685985; color:#f1eaff;
+}
+html[data-arcade-theme="dark"] .arcade-menu .card:is(:hover,:focus-visible) { background:#343047; }
+html[data-arcade-theme="dark"] body.game-page[data-game] .game-panel {
+  background:#272036; border-color:#76668f; box-shadow:0 4px 0 #191222;
+}
+html[data-arcade-theme="dark"] .game-page[data-game] :is(header a,#status),
+html[data-arcade-theme="dark"] .wings-page :is(.wings-controls a,#fullscreen-toggle),
+html[data-arcade-theme="dark"] :is(.bird-menu,.runner-menu) :is(h2,p) {
+  color:#f1eaff;
+}
+html[data-arcade-theme="dark"] .game-page[data-game] #status { background:#312843; }
+html[data-arcade-theme="dark"] .wings-page :is(.wings-controls a,#fullscreen-toggle),
+html[data-arcade-theme="dark"] :is(.player-profile input,.records-mode select,.settings-row input:not([type="checkbox"]),.settings-row select) {
+  color:#f1eaff; background:#302841; border-color:#77668f;
+}
+html[data-arcade-theme="dark"] .home-records li+li { border-color:#685985; }
+html[data-arcade-theme="dark"] .game-page.game-preview .game-panel { box-shadow:none; }
+html[data-arcade-theme="dark"] .game-page[data-game="block-drop"] header > a { color:#25183d; }
+.settings-action button[type="submit"] {
+  min-height:48px; padding:10px 24px; border:2px solid #352257; border-radius:10px;
+  background:#ffdc69; color:#26183e; box-shadow:3px 3px 0 #352257;
+  font-size:1.05rem; font-weight:850;
+}
+.settings-action button[type="submit"]:hover { background:#ffe991; }
+.settings-action button[type="submit"]:focus-visible { outline:3px solid #9469ee; outline-offset:4px; }
+html[data-arcade-theme="dark"] .settings-action button[type="submit"] { border-color:#ffe691; box-shadow:3px 3px 0 #110c20; }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snake | Little Arcade</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="game-styles.css">
+  <link rel="stylesheet" href="fullscreen.css">
+  <link rel="stylesheet" href="round-times.css"><script defer src="round-times.js"></script><script defer src="settings.js"></script><script defer src="arcade.js"></script>
+  <script defer src="fullscreen.js"></script>
+<link rel="stylesheet" href="settings.css"></head>
+<body class="game-page" data-game="neon-snake">
+  <header><a href="index.html">All games</a></header>
+  <main id="play">
+    <aside class="round-sidebar" aria-label="Snake records"><div class="game-actions"><a class="fullscreen-home" href="index.html">All games</a>
+        <button id="restart" type="button">Restart</button>
+        <button id="fullscreen-toggle" type="button" aria-pressed="false">Fullscreen</button>
+      </div><details class="round-history" id="leaderboard-panel" open><summary>Snake Session Records</summary><p class="leaderboard-metric">Most apples eaten</p><p id="leaderboard-empty">No completed rounds this session.</p><ol id="leaderboard-entries" data-order="highest" data-unit="apple" data-plural="apples" aria-label="Ranked results"></ol></details></aside>
+    <section class="game-panel" aria-label="Snake playfield">
+      <div id="stage"></div>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

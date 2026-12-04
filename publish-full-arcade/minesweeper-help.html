@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Play Minesweeper | Little Arcade</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="settings.js"></script>
+</head>
+<body class="arcade-menu settings-page">
+  <main>
+    <nav aria-label="Games">
+      <a class="settings-link" href="index.html">All games</a>
+      <a class="settings-link" href="minesweeper.html" data-arcade-link>Play Minesweeper</a>
+    </nav>
+    <h1>How to Play Minesweeper</h1>
+    <section class="settings-form" aria-label="Minesweeper rules">
+      <ol>
+        <li><strong>Reveal a tile.</strong> Click or tap a covered tile. Your first reveal and the tiles touching it are safe.</li>
+        <li><strong>Read the numbers.</strong> A number counts the mines in all touching tiles, including diagonals. If a 1 has only one covered neighbor left, that neighbor is a mine.</li>
+        <li><strong>Flag suspected mines.</strong> Right-click a tile, or turn on Flag mode and tap it. Do the same again to remove a flag. Turn Flag mode off to reveal tiles.</li>
+        <li><strong>Clear the board.</strong> Reveal every safe tile to win. A mine ends the round and lights up the mines. The one you hit has a red outline.</li>
+      </ol>
+      <div>Press <kbd>R</kbd> in the game to start a fresh board.</div>
+    </section>
+  </main>
+</body>
+</html>

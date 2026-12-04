@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess | Little Arcade</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="fullscreen.css">
+  <link rel="stylesheet" href="chess.css">
+  <script defer src="settings.js"></script>
+  <script defer src="fullscreen.js"></script>
+  <script defer src="chess-rules.js"></script>
+  <script defer src="chess.js"></script>
+</head>
+<body class="game-page chess-page" data-game="chess">
+  <main class="chess-layout" id="fullscreen-game">
+    <div class="chess-top">
+      <h1>Chess</h1>
+      <div class="chess-controls">
+        <a href="index.html">All Games</a>
+        <label>Mode
+          <select id="chess-mode">
+            <option value="local">Two Players</option>
+            <option value="solo">Vs. Computer</option>
+          </select>
+        </label>
+        <label id="chess-level-control" hidden>Bot
+          <select id="chess-level">
+            <option value="0">Beginner (~1350 Elo)</option>
+            <option value="5">Casual (~2200 Elo)</option>
+            <option value="10">Intermediate (~2800 Elo)</option>
+            <option value="15">Advanced (~3050 Elo)</option>
+            <option value="20" selected>Maximum (uncapped Elo)</option>
+          </select>
+        </label>
+        <button type="button" id="restart">Restart</button>
+        <button type="button" id="fullscreen-toggle" aria-pressed="false">Fullscreen</button>
+      </div>
+      <div class="chess-controls">
+        <label>Board
+          <select id="chess-board-style">
+            <option value="classic">Classic</option>
+            <option value="tournament">Tournament Green</option>
+            <option value="glass">Glass</option>
+            <option value="wood">Realistic Wood</option>
+            <option value="slate">Slate</option>
+          </select>
+        </label>
+        <label>Pieces
+          <select id="chess-piece-style">
+            <option value="classic">Classic</option>
+            <option value="solid">Solid</option>
+            <option value="carved">Carved</option>
+            <option value="letters">Letters</option>
+          </select>
+        </label>
+      </div>
+      <p id="chess-status" role="status">Loading chess…</p>
+    </div>
+    <div class="chess-area">
+      <div class="chess-match">
+        <div class="chess-board" id="chess-board" role="group" aria-label="Chessboard" aria-describedby="chess-help"></div>
+        <section class="chess-history" aria-labelledby="chess-history-heading">
+          <div class="chess-controls">
+            <h2 id="chess-history-heading">Moves</h2>
+            <button id="chess-copy" type="button" disabled>Copy PGN</button>
+          </div>
+          <p id="chess-no-moves">No moves yet</p>
+          <ol id="chess-moves" tabindex="0" aria-labelledby="chess-history-heading"></ol>
+          <p id="chess-copy-status" role="status"></p>
+          <textarea id="chess-pgn" aria-label="PGN text" readonly hidden></textarea>
+          <p id="chess-help">Select a piece, then a highlighted square. Use the arrow keys to move between squares.</p>
+        </section>
+      </div>
+    </div>
+    <dialog id="chess-promotion" aria-labelledby="chess-promotion-title">
+      <form method="dialog">
+        <h2 id="chess-promotion-title">Promote pawn</h2>
+        <div class="chess-controls">
+          <button value="q" autofocus>Queen</button>
+          <button value="r">Rook</button>
+          <button value="b">Bishop</button>
+          <button value="n">Knight</button>
+          <button value="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>
