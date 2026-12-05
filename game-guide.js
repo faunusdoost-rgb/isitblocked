@@ -51,6 +51,7 @@ const legacy = readJson(storageKey, {});
 const prefix = 'arcade.game-guide.v2.';
 const pageSize = 25;
 const normalize = text => text.trim().toLowerCase().replace(/\s+/g, ' ');
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const customSchool = name => ({ id: 'custom:' + normalize(name), name, label: name, location: '', aliases: ['school:' + normalize(name)] });
 const legacySchools = Array.isArray(legacy.schools) ? legacy.schools.filter(name => typeof name === 'string') : [];
 let selected = readJson(prefix + 'school', typeof legacy.school === 'string' && legacy.school ? customSchool(legacy.school) : null);
@@ -58,8 +59,10 @@ let customNames = readJson(prefix + 'custom', []);
 const savedFilter = read(prefix + 'filter') ?? legacy.filter;
 filter.value = Array.from(filter.options).some(option => option.value === savedFilter) ? savedFilter : 'unknown';
 
-let directoryPromise;
-let schoolIndex;
+const schoolState = get('school-state');
+const savedSchoolState = selected?.location?.match(/(?:^|, )([A-Z]{2})(?: \d+)?(?: \([^)]*\))?$/);
+schoolState.value = savedSchoolState ? savedSchoolState[1] : '';
+const directories = new Map();
 let matches = [];
 let queryVersion = 0;
 let limit = pageSize;
@@ -69,34 +72,47 @@ let error = '';
 let previousQuery = '';
 let previousCandidates = [];
 
-function loadDirectory() {
-  if (directoryPromise) return directoryPromise;
-  directoryPromise = new Promise((resolve, reject) => {
+function loadDirectory(state) {
+  if (directories.has(state)) return directories.get(state);
+  const loading = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'school-directory.js';
-    script.onload = () => {
-      const nameCounts = new Map();
-      for (const [name] of nationwideSchools) {
-        const key = normalize(name);
-        nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
-      }
-      schoolIndex = nationwideSchools.map(([name, location, id]) => {
-        const label = name + ' (' + location + ')';
-        const searchName = normalize(name);
-        const aliases = ['school:' + normalize(label)];
-        if (nameCounts.get(searchName) === 1) aliases.push('school:' + searchName);
-        return { id, name, location, label, aliases, ambiguous: nameCounts.get(searchName) > 1, searchName, searchable: normalize(name + ' ' + location) };
-      });
-      resolve();
-    };
-    script.onerror = () => {
-      directoryPromise = undefined;
+    script.src = 'school-states/' + state + '.js';
+    function cleanup() {
+      clearTimeout(timeout);
+      script.onload = null;
+      script.onerror = null;
       script.remove();
+    }
+    function fail() {
+      cleanup();
       reject(new Error('School directory unavailable'));
+    }
+    const timeout = setTimeout(fail, 15000);
+    script.onload = () => {
+      try {
+        const rows = script.schoolRows;
+        if (!Array.isArray(rows) || !rows.length) throw new Error('Missing state directory');
+        const schools = rows.map(([name, location, id, ambiguous]) => {
+          const label = name + ' (' + location + ')';
+          const searchName = normalize(name);
+          const aliases = ['school:' + normalize(label)];
+          if (!ambiguous) aliases.push('school:' + searchName);
+          return { id, name, location, label, aliases, ambiguous, searchName, searchable: normalize(name + ' ' + location) };
+        });
+        cleanup();
+        resolve(schools);
+      } catch {
+        fail();
+      }
     };
+    script.onerror = fail;
     document.head.append(script);
+  }).catch(failure => {
+    directories.delete(state);
+    throw failure;
   });
-  return directoryPromise;
+  directories.set(state, loading);
+  return loading;
 }
 
 function resultKey(school, url) {
@@ -105,15 +121,15 @@ function resultKey(school, url) {
 
 function getLocalResult(school, url) {
   const stored = read(resultKey(school, url));
-  if (stored !== null) return Object.hasOwn(statuses, stored) ? stored : 'unknown';
+  if (stored !== null) return hasOwn(statuses, stored) ? stored : 'unknown';
   if (!school) return legacy.results?.[filter.value]?.[url] ?? 'unknown';
   for (const alias of school.aliases) {
     if (!school.id.startsWith('custom:')) {
       const customStatus = read(resultKey({ id: 'custom:' + alias.slice('school:'.length) }, url));
-      if (Object.hasOwn(statuses, customStatus)) return customStatus;
+      if (hasOwn(statuses, customStatus)) return customStatus;
     }
     const prior = legacy.schoolResults?.[alias]?.[filter.value]?.[url];
-    if (Object.hasOwn(statuses, prior)) return prior;
+    if (hasOwn(statuses, prior)) return prior;
   }
   return 'unknown';
 }
@@ -138,7 +154,7 @@ function getResult(school, url) {
   const staticEntry = window.reviewedSchoolResults?.[school?.id]?.[filter.value];
   const shared = sharedResults.get(sharedScope(school, filter.value)) ?? staticEntry?.results;
   const status = shared?.[url];
-  return Object.hasOwn(statuses, status) ? status : 'unknown';
+  return hasOwn(statuses, status) ? status : 'unknown';
 }
 
 function showSharedNote(text) {
@@ -280,16 +296,22 @@ async function updateSchoolSearch() {
   limit = pageSize;
   matches = [];
   error = '';
-  searching = editing && !!query;
+  const state = schoolState.value;
+  searching = editing && !!query && !!state;
   renderSchools();
   renderCards();
-  if (!searching) return;
+  if (!editing || !query) return;
 
-  try {
-    await loadDirectory();
-  } catch {
-    if (version !== queryVersion) return;
-    error = 'The school directory could not load. You can add a custom school.';
+  let schoolIndex;
+  if (state) {
+    try {
+      schoolIndex = await loadDirectory(state);
+    } catch {
+      if (version !== queryVersion) return;
+      error = 'School suggestions could not load. Try typing again or add a custom school.';
+    }
+  } else {
+    error = 'Choose a state to search the school directory.';
   }
   if (version !== queryVersion) return;
   const words = query.split(' ');
@@ -339,7 +361,7 @@ function renderCards() {
   let hasMatches = false;
   for (const { card, result, url, keywords } of cards) {
     const saved = getResult(selected, url);
-    const status = Object.hasOwn(statuses, saved) ? saved : 'unknown';
+    const status = hasOwn(statuses, saved) ? saved : 'unknown';
     result.value = status;
     result.dataset.state = status;
     result.disabled = editing;
@@ -351,6 +373,19 @@ function renderCards() {
 }
 
 schoolSearch.value = selected?.label ?? '';
+function preloadSchoolDirectory() {
+  if (!schoolState.value) return;
+  loadDirectory(schoolState.value).catch(() => {
+    // Typing will retry the load and show an error if it still fails.
+  });
+}
+schoolSearch.addEventListener('focus', preloadSchoolDirectory);
+schoolState.addEventListener('change', () => {
+  previousQuery = '';
+  previousCandidates = [];
+  preloadSchoolDirectory();
+  updateSchoolSearch();
+});
 schoolSearch.addEventListener('input', updateSchoolSearch);
 get('school-form').addEventListener('submit', event => {
   event.preventDefault();

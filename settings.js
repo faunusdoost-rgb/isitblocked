@@ -1,8 +1,7 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const profile = new URLSearchParams(location.hash.slice(1));
-  const systemDark = matchMedia('(prefers-color-scheme: dark)');
-  const validThemes = ['light', 'dark', 'system'];
+  const validThemes = ['light', 'dark'];
   function read(key) {
     try { return localStorage.getItem(key); } catch { return null; }
   }
@@ -25,11 +24,9 @@
   const savedPlayer = read(usernameKey);
 
   function applyTheme() {
-    const dark = theme === 'dark' || (theme === 'system' && systemDark.matches);
-    document.documentElement.dataset.arcadeTheme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.arcadeTheme = theme;
   }
   applyTheme();
-  systemDark.addEventListener('change', applyTheme);
 
   function link(path, username) {
     const url = new URL(path, location.href);

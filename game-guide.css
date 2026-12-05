@@ -51,6 +51,7 @@ button { background: var(--button); color: var(--button-text); font-weight: 700;
 .profile, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
 .profile p { margin: .6rem 0; }
 .school-controls { display: flex; gap: .5rem; margin-top: .3rem; }
+#school-state { display: block; margin: .3rem 0 .65rem; max-width: 100%; }
 .school-controls input { flex: 1; min-width: 0; }
 #school-previews { display: grid; gap: .4rem; max-height: 12rem; overflow: auto; padding: .35rem; }
 .school-preview { background: var(--page); color: var(--text); text-align: left; }
