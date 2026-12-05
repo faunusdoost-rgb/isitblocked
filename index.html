@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-guide-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>What's Blocked?</title>
+  <link rel="stylesheet" href="game-guide.css">
+  <script defer src="settings.js"></script>
+  <script defer src="reviewed-results.js"></script>
+  <script defer src="game-guide.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <label for="appearance">Appearance
+        <select id="appearance" data-arcade-theme-choice>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system">System</option>
+        </select>
+      </label>
+      <label for="color-mode">Color
+        <select id="color-mode">
+          <option value="blue">Blue</option>
+          <option value="white">White</option>
+          <option value="green">Green</option>
+          <option value="red">Red</option>
+        </select>
+      </label>
+    </nav>
+  </header>
+  <main>
+    <h1>What's Blocked?</h1>
+    <section class="profile" aria-label="School and web filter">
+      <form id="school-form">
+        <label for="school-search">Search your school</label>
+        <div class="school-controls">
+          <input id="school-search" type="search" maxlength="100" placeholder="Enter your school name" autocomplete="off">
+          <button id="school-use" type="submit" disabled>Use school</button>
+        </div>
+        <div id="school-previews" role="group" aria-label="School suggestions" hidden></div>
+        <p id="school-feedback" role="status"></p>
+        <div class="form-actions">
+          <button id="school-more" type="button" hidden>Show more schools</button>
+          <button id="school-add" type="button" hidden>Add as custom school</button>
+          <button id="school-import" type="button" hidden>Copy older results to this school</button>
+          <button id="school-clear" type="button" hidden>Clear selection</button>
+        </div>
+      </form>
+      <label for="device-filter">Which web filter do you have?</label>
+      <select id="device-filter">
+        <option value="unknown">Not sure</option>
+        <option value="goguardian">GoGuardian</option>
+        <option value="securly">Securly</option>
+        <option value="lightspeed">Lightspeed Filter</option>
+        <option value="blocksi">Blocksi</option>
+        <option value="other">Other</option>
+        <option value="none">None</option>
+      </select>
+      <div class="form-actions">
+        <button id="export-results" type="button" hidden>Export checked results</button>
+        <button id="import-results" type="button" hidden>Import checked results</button>
+        <button id="submit-results" type="button" hidden>Submit checked results for review</button>
+        <input id="results-file" type="file" accept=".json,application/json" hidden aria-label="Choose checked results file">
+      </div>
+      <p id="results-privacy">Your school search and personal checks stay in this browser.</p>
+      <p id="shared-note" role="status" hidden></p>
+      <p id="storage-note" role="status" hidden>Browser storage is unavailable. Changes last until you leave this page.</p>
+    </section>
+    <section aria-labelledby="directory-title">
+      <h2 id="directory-title" class="visually-hidden">Game directory</h2>
+      <div class="controls">
+        <label for="game-search">Search the directory<input id="game-search" type="search" placeholder="Try Coolmath Games or Poki"></label>
+      </div>
+      <p class="external-note">Game links open other websites with their own content and privacy rules.</p>
+      <p id="directory-feedback" role="status"></p>
+      <div id="directory" class="grid"></div>
+      <template id="entry">
+        <article class="card">
+          <div class="card-heading">
+            <img class="card-logo" alt="" width="36" height="36" decoding="async">
+            <select class="result"><option value="unknown">Not checked</option><option value="opens">Opens</option><option value="blocked">Blocked</option></select>
+          </div>
+          <h3></h3>
+          <a class="visit" target="_blank" rel="noopener noreferrer">Link</a>
+        </article>
+      </template>
+    </section>
+  </main>
+</body>
+</html>
