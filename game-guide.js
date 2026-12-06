@@ -115,6 +115,14 @@ function loadDirectory(state) {
   return loading;
 }
 
+let loadOnlineChecks = () => {};
+let saveOnlineChecks = () => {};
+
+function recordCheck(url, status) {
+  write(resultKey(selected, url), status);
+  saveOnlineChecks({ [url]: status });
+}
+
 function resultKey(school, url) {
   return prefix + 'result:' + JSON.stringify([school?.id ?? null, filter.value, url]);
 }
@@ -216,8 +224,6 @@ function checkedResults() {
 function updateSharingControls() {
   const hasChecks = !!Object.keys(checkedResults()).length;
   const canShare = !!sharedScope(selected, filter.value) && !editing;
-  get('export-results').hidden = staticRelease || sharedEnabled || !officialSchool(selected) || !hasChecks || editing;
-  get('import-results').hidden = !canShare;
   submitResults.hidden = !canShare || !hasChecks;
 }
 
@@ -286,6 +292,7 @@ function selectSchool(school, focus = true) {
   renderSchools();
   renderCards();
   syncSharedSchool();
+  loadOnlineChecks();
   if (focus) schoolSearch.focus();
 }
 
@@ -348,7 +355,7 @@ const cards = entries.map(([name, category, description, url]) => {
   result.addEventListener('change', () => {
     if (editing) return;
     const status = result.value;
-    write(resultKey(selected, url), status);
+    recordCheck(url, status);
     renderCards();
     if (!editing && selected) renderSchools();
   });
@@ -399,7 +406,7 @@ get('school-add').addEventListener('click', () => {
   selectSchool(customSchool(name));
 });
 get('school-import').addEventListener('click', () => {
-  for (const [url, status] of ambiguousResults()) write(resultKey(selected, url), status);
+  for (const [url, status] of ambiguousResults()) recordCheck(url, status);
   renderCards();
   renderSchools();
   schoolSearch.focus();
@@ -429,6 +436,7 @@ get('school-form').addEventListener('keydown', event => {
 });
 filter.addEventListener('change', () => {
   write(prefix + 'filter', filter.value);
+  loadOnlineChecks();
   renderCards();
   syncSharedSchool();
   if (!editing) renderSchools();
@@ -446,41 +454,115 @@ window.addEventListener('focus', () => {
   if (sharedScope(selected, filter.value)) updateShared(selected);
 });
 
-get('export-results').addEventListener('click', () => {
-  if (!officialSchool(selected)) return;
-  const payload = { school: selected.id, filter: filter.value, results: checkedResults() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'whats-blocked-results.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
 submitResults.addEventListener('click', () => submitCheckedResults(checkedResults()));
-const resultsFile = get('results-file');
-get('import-results').addEventListener('click', () => resultsFile.click());
-resultsFile.addEventListener('change', async () => {
-  const file = resultsFile.files[0];
-  resultsFile.value = '';
-  if (!file) return;
-  try {
-    if (file.size > 4096) throw new Error();
-    const payload = JSON.parse(await file.text());
-    if (!sharedScope(selected, filter.value) || payload.school !== selected.id || payload.filter !== filter.value) {
-      sharedNote.textContent = 'Select the school and web filter used for this export, then try again.';
-      sharedNote.hidden = false;
+
+const syncBox = get('checks-sync');
+if (document.documentElement.hasAttribute('data-checks-sync') && location.protocol === 'https:') {
+  const syncKey = prefix + 'sync-code';
+  const codeInput = get('checks-sync-code');
+  const syncStatus = get('checks-sync-status');
+  let queue = Promise.resolve();
+  const pending = new Map();
+  syncBox.hidden = false;
+  codeInput.value = read(syncKey) ?? '';
+  get('checks-sync-create').addEventListener('click', () => {
+    codeInput.value = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => byte.toString(16).padStart(2, '0')).join('');
+    codeInput.select();
+    loadOnlineChecks();
+  });
+
+  function transferChecks(save, changes) {
+    const code = codeInput.value.trim().toLowerCase();
+    if (!/^[a-f0-9]{48}$/.test(code)) {
+      syncStatus.textContent = 'Create a code or enter the code from your other device.';
       return;
     }
-    const imported = Object.fromEntries(entries
-      .map(([, , , url]) => [url, payload.results?.[url]])
-      .filter(([, status]) => status === 'opens' || status === 'blocked'));
-    if (!Object.keys(imported).length) throw new Error();
-    await submitCheckedResults(imported);
-  } catch {
-    sharedNote.textContent = 'Could not read that checked-results file.';
-    sharedNote.hidden = false;
+    if (editing || !officialSchool(selected)) {
+      syncStatus.textContent = 'Choose a listed school before syncing.';
+      return;
+    }
+    const school = selected;
+    const webFilter = filter.value;
+    const payload = { school: school.id, filter: webFilter };
+    const localChecks = entries.map(([, , , url]) => {
+      const stored = read(resultKey(school, url));
+      return [url, stored, stored ?? getLocalResult(school, url)];
+    });
+    const scope = JSON.stringify([code, school.id, webFilter]);
+    if (save) pending.set(scope, { ...pending.get(scope), ...changes });
+    queue = queue.then(async () => {
+      const unsaved = pending.get(scope);
+      if (save && !unsaved) return;
+      const requestBody = unsaved ? { ...payload, results: unsaved } : payload;
+      syncStatus.textContent = save ? 'Saving checks…' : 'Loading saved checks…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch('api/checks-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + code },
+          body: JSON.stringify(requestBody),
+          signal: controller.signal
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        if (unsaved && pending.get(scope) === unsaved) pending.delete(scope);
+        if (codeInput.value.trim().toLowerCase() !== code) return;
+        if (!save && unsaved) {
+          loadOnlineChecks();
+        } else if (save) {
+          syncStatus.textContent = 'Checks saved online. Use this code to load them on another device.';
+        } else {
+          if (editing || selected?.id !== school.id || filter.value !== webFilter) {
+            syncStatus.textContent = 'Return to the original school and filter to load these checks.';
+            return;
+          }
+          let loaded = 0;
+          const missing = {};
+          for (const [url, before, localStatus] of localChecks) {
+            const key = resultKey(school, url);
+            const status = data.results[url];
+            if (read(key) !== before || hasOwn(pending.get(scope) ?? {}, url)) continue;
+            if (hasOwn(statuses, status)) {
+              write(key, status);
+              loaded++;
+            } else if (before === 'unknown' || localStatus === 'opens' || localStatus === 'blocked') {
+              missing[url] = localStatus;
+            }
+          }
+          if (Object.keys(missing).length) saveOnlineChecks(missing);
+          renderCards();
+          renderSchools();
+          syncStatus.textContent = loaded ? 'Saved checks loaded on this device.' : 'No checks loaded for this school and filter.';
+        }
+      } catch (failure) {
+        syncStatus.textContent = failure.name === 'AbortError'
+          ? 'Sync timed out. Try again.'
+          : failure.message || 'Could not sync checks. Try again.';
+      } finally {
+        clearTimeout(timeout);
+      }
+    });
   }
-});
+
+  loadOnlineChecks = () => {
+    const code = codeInput.value.trim().toLowerCase();
+    if (!/^[a-f0-9]{48}$/.test(code)) return;
+    write(syncKey, code);
+    if (!editing && officialSchool(selected)) transferChecks(false);
+  };
+  saveOnlineChecks = changes => {
+    if (/^[a-f0-9]{48}$/.test(codeInput.value.trim().toLowerCase()) &&
+        !editing && officialSchool(selected)) transferChecks(true, changes);
+  };
+  codeInput.addEventListener('input', () => {
+    write(syncKey, '');
+    loadOnlineChecks();
+  });
+  window.addEventListener('focus', loadOnlineChecks);
+  window.addEventListener('online', loadOnlineChecks);
+  loadOnlineChecks();
+}
 
 const colorMode = get('color-mode');
 const colorKey = 'whats-blocked.color';
