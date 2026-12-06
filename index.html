@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-guide-mode="static">
+<html lang="en" data-guide-mode="static" data-community-checks="https://isitblocked.pages.dev">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://isitblocked.pages.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>What's Blocked?</title>
   <link rel="stylesheet" href="game-guide.css">
@@ -117,7 +117,7 @@
       <div class="form-actions">
         <button id="submit-results" type="button" hidden>Submit checked results for review</button>
       </div>
-      <p id="results-privacy">Your school search and personal checks stay in this browser.</p>
+      <p id="results-privacy">New and previously saved checks for listed schools are shared automatically with everyone using the same school and web filter.</p>
       <p id="shared-note" role="status" hidden></p>
       <details id="checks-sync" hidden>
         <summary>Sync checks across devices</summary>

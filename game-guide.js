@@ -121,6 +121,7 @@ let saveOnlineChecks = () => {};
 function recordCheck(url, status) {
   write(resultKey(selected, url), status);
   saveOnlineChecks({ [url]: status });
+  if (communityEnabled) updateShared(selected, { [url]: status });
 }
 
 function resultKey(school, url) {
@@ -144,6 +145,8 @@ function getLocalResult(school, url) {
 
 const officialSchool = school => school && /^(public|private):[0-9]+$/.test(school.id);
 const staticRelease = document.documentElement.dataset.guideMode === 'static';
+const communityEndpoint = (document.documentElement.dataset.communityChecks || '') + '/api/community-checks';
+const communityEnabled = document.documentElement.hasAttribute('data-community-checks') && location.protocol === 'https:';
 const sharedEnabled = !staticRelease && /^https?:$/.test(location.protocol);
 const submitResults = get('submit-results');
 const sharedNote = get('shared-note');
@@ -151,12 +154,14 @@ const sharedResults = new Map();
 let sharedQueue = Promise.resolve();
 
 function sharedScope(school, webFilter) {
-  return officialSchool(school) && sharedEnabled
+  return officialSchool(school) && (sharedEnabled || communityEnabled)
     ? new URLSearchParams({ school: school.id, filter: webFilter }).toString()
     : null;
 }
 
 function getResult(school, url) {
+  const communityStatus = communityEnabled && sharedResults.get(sharedScope(school, filter.value))?.[url];
+  if (hasOwn(statuses, communityStatus)) return communityStatus;
   const local = getLocalResult(school, url);
   if (local !== 'unknown' || read(resultKey(school, url)) !== null) return local;
   const staticEntry = window.reviewedSchoolResults?.[school?.id]?.[filter.value];
@@ -170,19 +175,51 @@ function showSharedNote(text) {
   sharedNote.hidden = !text;
 }
 
-function updateShared(school) {
+function updateShared(school, changes) {
   const scope = sharedScope(school, filter.value);
   if (!scope) return;
+  if (changes) sharedResults.set(scope, { ...sharedResults.get(scope), ...changes });
+  const previous = sharedResults.get(scope);
   sharedQueue = sharedQueue.then(async () => {
     try {
-      const response = await fetch('api/shared-results?' + scope);
+      const response = communityEnabled
+        ? await fetch(communityEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...Object.fromEntries(new URLSearchParams(scope)), results: changes }),
+          signal: AbortSignal.timeout(15000)
+        })
+        : await fetch('api/shared-results?' + scope);
       if (!response.ok) throw new Error('Shared results request failed');
+      if (changes) {
+        if (scope === sharedScope(selected, filter.value)) showSharedNote('Check shared for this school and web filter.');
+        return;
+      }
       const payload = await response.json();
       if (!payload.results || typeof payload.results !== 'object') throw new Error('Invalid shared results');
-      sharedResults.set(scope, payload.results);
+      if (communityEnabled && previous === sharedResults.get(scope) &&
+          !editing && scope === sharedScope(selected, filter.value)) {
+        const missing = Object.fromEntries(entries
+          .map(([, , , url]) => [url, read(resultKey(school, url))])
+          .filter(([url, status]) => !hasOwn(payload.results, url) && ['opens', 'blocked'].includes(status)));
+        if (Object.keys(missing).length) {
+          const migration = await fetch(communityEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...Object.fromEntries(new URLSearchParams(scope)), results: missing, fillMissing: true }),
+            signal: AbortSignal.timeout(15000)
+          });
+          if (!migration.ok) throw new Error('Existing checks could not be shared');
+          if (!editing && scope === sharedScope(selected, filter.value)) updateShared(school);
+          return;
+        }
+      }
+      if (!communityEnabled || previous === sharedResults.get(scope)) sharedResults.set(scope, payload.results);
       if (scope === sharedScope(selected, filter.value)) {
         const reviewed = payload.reviewedAt ? ' Last reviewed ' + payload.reviewedAt.slice(0, 10) + '.' : '';
-        showSharedNote('Shared results are reviewed reports. Your device may differ.' + reviewed);
+        showSharedNote(communityEnabled
+          ? 'These checks are shared by visitors using this school and web filter.'
+          : 'Shared results are reviewed reports. Your device may differ.' + reviewed);
       }
     } catch {
       if (scope === sharedScope(selected, filter.value)) {
@@ -223,7 +260,7 @@ function checkedResults() {
 
 function updateSharingControls() {
   const hasChecks = !!Object.keys(checkedResults()).length;
-  const canShare = !!sharedScope(selected, filter.value) && !editing;
+  const canShare = sharedEnabled && !!sharedScope(selected, filter.value) && !editing;
   submitResults.hidden = !canShare || !hasChecks;
 }
 
@@ -454,6 +491,11 @@ window.addEventListener('focus', () => {
   if (sharedScope(selected, filter.value)) updateShared(selected);
 });
 
+if (communityEnabled) {
+  setInterval(() => {
+    if (!document.hidden && !editing) updateShared(selected);
+  }, 15000);
+}
 submitResults.addEventListener('click', () => submitCheckedResults(checkedResults()));
 
 const syncBox = get('checks-sync');
